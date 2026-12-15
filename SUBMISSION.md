@@ -5,8 +5,8 @@
 **One-liner:** A trust-native agent that answers eligibility questions over sensitive
 facts with signed yes/no receipts — raw personal data never leaves the vault.
 
-**Repository:** (filled at submission — public GitHub repo)
-**Demo video:** `demo.mp4` in the repository root (also linked from README)
+**Repository:** https://github.com/qq85397059/consentledger-agent
+**Demo video:** https://github.com/qq85397059/consentledger-agent/blob/main/demo.mp4
 
 ## What it does
 
