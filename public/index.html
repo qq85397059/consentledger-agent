@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConsentLedger Agent — traction dashboard</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1020; --card:#141b33; --ink:#e8ecf8; --mut:#93a0c2; --acc:#5eead4; --bad:#fda4af; }
+  * { box-sizing:border-box; } body { margin:0; font:15px/1.55 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; } .sub { color:var(--mut); margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid #24305a; border-radius:14px; padding:16px; }
+  .card b { display:block; font-size:30px; color:var(--acc); } .card span { color:var(--mut); font-size:13px; }
+  section { margin-top:28px; } h2 { font-size:18px; }
+  button { background:var(--acc); color:#06231d; border:0; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer; margin:4px 6px 4px 0; }
+  pre { background:#0e1530; border:1px solid #24305a; border-radius:12px; padding:14px; overflow:auto; font-size:12.5px; }
+  .deny { color:var(--bad); } code { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>ConsentLedger Agent</h1>
+  <p class="sub">Eligibility answers over sealed facts — yes/no receipts only, raw data never leaves the vault.
+  Built on the Terminal&nbsp;3 trust model (DID + scoped delegation + audit). Demo subjects are fictional.</p>
+
+  <div class="grid" id="cards"><div class="card">Loading…</div></div>
+
+  <section>
+    <h2>Ask the agent (demo grant, subject “Ben”)</h2>
+    <div id="askBtns"></div>
+    <pre id="receipt">Pick a question — the receipt contains the boolean answer and a signature, never the underlying fact.</pre>
+  </section>
+
+  <section>
+    <h2>Signed traction proof</h2>
+    <p class="sub">Unique DIDs + actions + audit-chain head. This is the analytics artifact for the
+    Terminal 3 Build+Scale grant (traction = credits/actions across unique DIDs).</p>
+    <pre id="proof">Loading…</pre>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+async function refresh() {
+  const a = await (await fetch("/api/analytics")).json();
+  const cards = [
+    [a.uniqueSubjectDids, "unique subject DIDs"],
+    [a.uniqueGranteeDids, "relying-party DIDs"],
+    [a.questionsAnswered, "questions answered"],
+    [a.answers.yes + " / " + a.answers.no, "yes / no answers"],
+    [a.deniedRequests, "denied (scope/revoke/expiry)"],
+    [a.grants.active + " active", "delegation grants"],
+    [a.audit.ok ? "✓ " + a.audit.entries : "✗ broken", "audit chain entries"],
+  ];
+  $("cards").innerHTML = cards.map(([v, l]) =>
+    `<div class="card"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("proof").textContent = JSON.stringify(await (await fetch("/api/proof")).json(), null, 2);
+}
+const questions = [
+  ["Adult (18+)?", "age.adult", {}],
+  ["Student?", "student.yes", {}],
+  ["Income ≤ $30k?", "income.atMost", { usd: 30000 }],
+  ["Accredited?", "accredited.yes", {}],
+  ["Resident in DE/FR?", "residency.in", { countries: ["DE", "FR"] }],
+];
+$("askBtns").innerHTML = questions.map(([label], i) => `<button data-i="${i}">${label}</button>`).join("");
+$("askBtns").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  const [, scope, params] = questions[Number(btn.dataset.i)];
+  const r = await (await fetch("/api/ask", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ scope, params }),
+  })).json();
+  $("receipt").textContent = JSON.stringify(r, null, 2);
+  $("receipt").className = r.ok ? "" : "deny";
+  refresh();
+});
+refresh();
+</script>
+</body>
+</html>

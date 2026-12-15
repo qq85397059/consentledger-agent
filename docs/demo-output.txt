@@ -1,0 +1,58 @@
+=== ConsentLedger Agent — demo (fictional subjects) ===
+Agent DID: did:cl:NzdlVwhy-WnuHE_b7PwoSJy8
+
+Amara registered  did:cl:K9gP6CPtFhVgsoJ1nRwLSgHs  sealed fields: accredited, ageYears, incomeUsd, residencyCountry, student, yearsExperience
+Ben registered  did:cl:DAqyiaBS-q-TzIcRL8HqLV-C  sealed fields: accredited, ageYears, incomeUsd, residencyCountry, student, yearsExperience
+Chen registered  did:cl:xZC2o4L1pwYVCMrm8eVI4Dgl  sealed fields: accredited, ageYears, incomeUsd, residencyCountry, student, yearsExperience
+
+Grants issued: grant_1_mxo791sv, grant_2_mxo791sv, grant_3_mxo791sw (scoped + expiring + use-budgeted)
+
+✓ Grant program: Ben adult? -> YES  receipt rcpt_1_mxo791sx  signature valid  audit #8
+✓ Grant program: Ben student? -> YES  receipt rcpt_2_mxo791t1  signature valid  audit #9
+✓ Grant program: Ben income ≤ $30k (need-based)? -> YES  receipt rcpt_3_mxo791t2  signature valid  audit #10
+✓ Marketplace: Amara accredited? -> YES  receipt rcpt_4_mxo791t2  signature valid  audit #11
+✓ Marketplace: Amara resident in SG/MY? -> YES  receipt rcpt_5_mxo791t6  signature valid  audit #12
+✓ Grant program: Chen senior? -> YES  receipt rcpt_6_mxo791t7  signature valid  audit #13
+✓ Grant program: Chen 30+ yrs experience? -> YES  receipt rcpt_7_mxo791t8  signature valid  audit #14
+
+✗ Marketplace tries Amara income ≥ $50k (not delegated) -> DENIED (scope income.atLeast not delegated)
+✗ Marketplace asks again after Amara revokes -> DENIED (grant revoked by subject)
+
+=== What a database dump would show (ciphertext only) ===
+Amara vault export: iv=cBsBtG1z_8iQ7PNX… tag=IIImlqdW50GFvI1L… ct=uE5OW77MUFC5rG5NnT1AH-2c_HGtGnZz…
+
+=== Traction proof (signed, no personal data) ===
+{
+  "product": "ConsentLedger Agent",
+  "generatedAt": "2026-12-15T04:26:34.992Z",
+  "agentDid": "did:cl:NzdlVwhy-WnuHE_b7PwoSJy8",
+  "uniqueSubjectDids": 3,
+  "uniqueGranteeDids": 2,
+  "questionsAnswered": 7,
+  "answers": {
+    "yes": 7,
+    "no": 0
+  },
+  "deniedRequests": 2,
+  "questionsByScope": {
+    "age.adult": 1,
+    "student.yes": 1,
+    "income.atMost": 1,
+    "accredited.yes": 1,
+    "residency.in": 1,
+    "age.senior": 1,
+    "experience.atLeast": 1
+  },
+  "grants": {
+    "total": 3,
+    "active": 2,
+    "revoked": 1
+  },
+  "audit": {
+    "ok": true,
+    "entries": 17,
+    "head": "23935fc09872cb33a0654170f97beccb14bb3eecc59d9b5ad603a4876f47e7e5"
+  },
+  "signature": "nUvyI0IFczWED2wI6uEyEb72PWXoG-2Z-r4cT5tm-oMMMNI8ZNc0f1s7uXMQe4d-_XTe4FjffvaP7yLFFzH4Ag",
+  "agentPublicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAITaJAwSmC0dSysMD/gLnL17dy9trcTxRzzkxdGj2ZNg=\n-----END PUBLIC KEY-----\n"
+}

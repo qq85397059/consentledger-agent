@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.47.1"
+  },
+  "description": "ConsentLedger \u2014 a trust-native agent that answers eligibility questions over sensitive facts without ever exposing the raw data. Built for the Terminal 3 Build+Scale Agent Micro Grant.",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "terminal3",
+    "t3n",
+    "agent",
+    "privacy",
+    "did",
+    "consent",
+    "audit"
+  ],
+  "license": "MIT",
+  "main": "src/agent.mjs",
+  "name": "consentledger-agent",
+  "scripts": {
+    "demo": "node demo.mjs",
+    "start": "node src/server.mjs",
+    "t3:whoami": "node src/t3-adapter.mjs",
+    "test": "node --test test/agent.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
